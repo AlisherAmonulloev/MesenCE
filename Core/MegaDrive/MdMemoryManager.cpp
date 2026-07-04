@@ -7,6 +7,7 @@
 #include "Shared/Emulator.h"
 #include "Shared/MemoryType.h"
 #include "Shared/CheatManager.h"
+#include "Utilities/Serializer.h"
 
 //Defined here (rather than defaulted inline in the header) because MdZ80 is only
 //forward-declared there - unique_ptr's destructor needs the complete type, which is only
@@ -285,4 +286,31 @@ void MdMemoryManager::WriteByte(uint32_t addr, uint8_t value)
 	}
 
 	//Remaining I/O/VDP/expansion writes are no-ops until their owning phases add real handling
+}
+
+void MdMemoryManager::Serialize(Serializer& s)
+{
+	//68000 register file (this class *is* the CPU - see MdCpu inheritance above). MdCpu is
+	//deliberately kept free of any Serializer dependency (it's validated standalone against
+	//SingleStepTests), so its public register struct is streamed here rather than in MdCpu.
+	//The prefetch queue (irc/ir/ird) is part of the architectural state and must be saved so
+	//execution resumes mid-instruction-stream correctly; the dispatch table is rebuilt at
+	//construction and is not state.
+	SVArray(r.d, 8);
+	SVArray(r.a, 8);
+	SV(r.sp); SV(r.pc);
+	SV(r.c); SV(r.v); SV(r.z); SV(r.n); SV(r.x);
+	SV(r.i); SV(r.s); SV(r.t);
+	SV(r.irc); SV(r.ir); SV(r.ird);
+	SV(r.stop); SV(r.reset);
+
+	SVArray(_workRam, sizeof(_workRam));
+	SV(_cpuCycleCount);
+
+	//Cartridge (bank registers/SRAM-enable/SRAM contents), Z80 (+ its RAM/bank/arbitration
+	//lines) and the YM2612. The VDP and control manager are owned by MdConsole and serialized
+	//there. MdCart holds no cached pointers, so no post-load mapping refresh is needed.
+	SV(_cart);
+	SV(_z80);
+	SV(_opn2);
 }

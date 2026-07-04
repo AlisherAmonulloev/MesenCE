@@ -349,11 +349,20 @@ void MdConsole::GetConsoleState(BaseState& state, ConsoleType consoleType)
 
 void MdConsole::Serialize(Serializer& s)
 {
-	//CPU/memory manager state isn't save-state-serializable yet (MdCpu intentionally has no
-	//ISerializable hookup until the debugger/save-state pass) - save states preserve the
-	//frame count and full VDP state for now
 	SV(_frameCount);
+
+	//The memory manager owns (and cascades serialization to) the 68000 CPU, work RAM, the
+	//cartridge mapper/SRAM, the Z80 sub-CPU + its RAM, and the YM2612. The VDP (which in turn
+	//serializes the PSG) and the control manager are owned here. All of these are created during
+	//LoadRom/PowerOn, which always runs before a save state can be loaded, so the pointers are
+	//guaranteed valid here.
+	if(_memoryManager) {
+		SV(*_memoryManager);
+	}
 	if(_vdp) {
 		SV(*_vdp);
+	}
+	if(_controlManager) {
+		SV(*_controlManager);
 	}
 }

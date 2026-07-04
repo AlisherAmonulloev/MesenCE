@@ -3,12 +3,14 @@
 #include "MegaDrive/MdCpu.h"
 #include "MegaDrive/MdCart.h"
 #include "Debugger/AddressInfo.h"
+#include "Utilities/ISerializable.h"
 
 class Emulator;
 class MdControlManager;
 class MdOpn2;
 class MdVdp;
 class MdZ80;
+class Serializer;
 struct MdHeaderInfo;
 
 // Implements the Mega Drive 68000 bus decode (cartridge ROM, 64KB work RAM, the Z80/bus
@@ -20,7 +22,7 @@ struct MdHeaderInfo;
 // and since implementing them *is* the memory manager's entire job, combining the
 // two avoids an unnecessary adapter class - the same shape ares uses for its own
 // "CPU" class (M68000 + bus glue combined).
-class MdMemoryManager : public MdCpu
+class MdMemoryManager : public MdCpu, public ISerializable
 {
 private:
 	//Cartridge ROM banking + optional battery SRAM (see MdCart.h) - a plain value member (not
@@ -102,4 +104,6 @@ public:
 	void Wait(uint32_t clocks) override;
 	uint16_t Read(bool upper, bool lower, uint32_t address, uint16_t data = 0) override;
 	void Write(bool upper, bool lower, uint32_t address, uint16_t data) override;
+
+	void Serialize(Serializer& s) override;
 };

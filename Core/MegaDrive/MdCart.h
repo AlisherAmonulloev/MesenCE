@@ -2,8 +2,10 @@
 #include "pch.h"
 #include "MegaDrive/MdTypes.h"
 #include "Debugger/AddressInfo.h"
+#include "Utilities/ISerializable.h"
 
 class Emulator;
+class Serializer;
 
 // Implements Sega Genesis/Mega Drive cartridge ROM banking + optional battery-backed SRAM as a
 // single flexible mapper, matching the combined behavior of ares' "standard" and "banked" cartridge
@@ -25,7 +27,7 @@ class Emulator;
 // (extra controller ports wired through cart space), Realtec/Game Genie (pirate/cheat-cart
 // mappers), I2C EEPROM (M24C - ares/component/serial/m24c/). All are rare/single-game-specific
 // relative to plain ROM banking + SRAM, which cover the vast majority of licensed cartridges.
-class MdCart
+class MdCart : public ISerializable
 {
 private:
 	vector<uint8_t> _prgRom;
@@ -76,4 +78,6 @@ public:
 	bool HasSram() { return _sramPresent; }
 
 	AddressInfo GetAbsoluteAddress(uint32_t addr);
+
+	void Serialize(Serializer& s) override;
 };

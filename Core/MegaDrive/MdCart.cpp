@@ -2,6 +2,7 @@
 #include "MegaDrive/MdCart.h"
 #include "Shared/Emulator.h"
 #include "Shared/BatteryManager.h"
+#include "Utilities/Serializer.h"
 
 void MdCart::Init(Emulator* emu, vector<uint8_t>& romData, const MdHeaderInfo& headerInfo)
 {
@@ -192,4 +193,18 @@ void MdCart::SaveBattery()
 		return;
 	}
 	_emu->GetBatteryManager()->SaveBattery(".sav", _sram.data(), (uint32_t)_sram.size());
+}
+
+void MdCart::Serialize(Serializer& s)
+{
+	//Only the mutable mapper state is saved: the ROM buffer, its size mask, and the SRAM
+	//presence/type/range are all re-derived from the ROM/header by Init() (which runs before any
+	//save state is loaded), so they never change and don't belong in the state. The runtime-mutable
+	//state is the SRAM-enable register ($A130F0), the 7 switchable bank registers ($A130F2-FE),
+	//and the SRAM contents.
+	SV(_ramEnabled);
+	SVArray(_romBank, 8);
+	if(_sramPresent) {
+		SVArray(_sram.data(), (uint32_t)_sram.size());
+	}
 }

@@ -7,6 +7,7 @@
 #include "Shared/CpuType.h"
 #include "Shared/Emulator.h"
 #include "Shared/EmuSettings.h"
+#include "Utilities/Serializer.h"
 
 MdControlManager::MdControlManager(Emulator* emu) : BaseControlManager(emu, CpuType::M68k)
 {
@@ -100,5 +101,24 @@ void MdControlManager::WriteIoRegister(uint32_t reg, uint8_t value)
 		case 0x08: _control[0] = value; break;
 		case 0x0A: _control[1] = value; break;
 		default: break;
+	}
+}
+
+void MdControlManager::Serialize(Serializer& s)
+{
+	BaseControlManager::Serialize(s);
+
+	SVArray(_control, 2);
+	SVArray(_dataLatch, 2);
+
+	//Recreate the control devices from the current config before restoring their per-device
+	//state below (mirrors SmsControlManager) - this also refreshes the non-owning _pads[]
+	//pointers, which UpdateControlDevices() rebuilds from the freshly-created devices.
+	if(!s.IsSaving()) {
+		UpdateControlDevices();
+	}
+
+	for(uint8_t i = 0; i < _controlDevices.size(); i++) {
+		SVI(_controlDevices[i]);
 	}
 }

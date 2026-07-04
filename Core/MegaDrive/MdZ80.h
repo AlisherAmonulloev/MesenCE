@@ -16,8 +16,10 @@
 
 #include "pch.h"
 #include "Shared/BaseState.h"
+#include "Utilities/ISerializable.h"
 
 class MdMemoryManager;
+class Serializer;
 class MdZ80ParityTable;
 
 struct MdZ80State : public BaseState
@@ -105,7 +107,7 @@ public:
 	}
 };
 
-class MdZ80 final
+class MdZ80 final : public ISerializable
 {
 private:
 	static MdZ80ParityTable _parity;
@@ -378,4 +380,6 @@ public:
 	//(MdZ80Ram) and disassembly/register-viewer support. Purely additive.
 	uint8_t* GetRamBuffer() { return _ram; }
 	uint32_t GetRamBufferSize() { return sizeof(_ram); }
+
+	void Serialize(Serializer& s) override;
 };

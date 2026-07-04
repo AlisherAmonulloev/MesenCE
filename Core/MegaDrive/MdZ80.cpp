@@ -2,6 +2,7 @@
 #include "MegaDrive/MdZ80.h"
 #include "MegaDrive/MdMemoryManager.h"
 #include "MegaDrive/MdOpn2.h"
+#include "Utilities/Serializer.h"
 
 MdZ80ParityTable MdZ80::_parity = {};
 
@@ -2110,4 +2111,48 @@ void MdZ80::BusWriteInternal(uint16_t addr, uint8_t value)
 		return;
 	}
 	//$6100-$7EFF: unmapped, no-op
+}
+
+void MdZ80::Serialize(Serializer& s)
+{
+	SV(_state.CycleCount);
+	SV(_state.PC);
+	SV(_state.SP);
+
+	SV(_state.A);
+	SV(_state.Flags);
+	SV(_state.B);
+	SV(_state.C);
+	SV(_state.D);
+	SV(_state.E);
+	SV(_state.H);
+	SV(_state.L);
+	SV(_state.IXL);
+	SV(_state.IXH);
+	SV(_state.IYL);
+	SV(_state.IYH);
+	SV(_state.I);
+	SV(_state.R);
+
+	SV(_state.AltA);
+	SV(_state.AltFlags);
+	SV(_state.AltB);
+	SV(_state.AltC);
+	SV(_state.AltD);
+	SV(_state.AltE);
+	SV(_state.AltH);
+	SV(_state.AltL);
+
+	SV(_state.Halted);
+	SV(_state.IFF1);
+	SV(_state.IFF2);
+	SV(_state.IM);
+	SV(_state.FlagsChanged);
+	SV(_state.WZ);
+
+	SVArray(_ram, sizeof(_ram));
+	SV(_bankReg);
+	SV(_resetLine);
+	SV(_busReqLine);
+	SV(_intLine);
 }

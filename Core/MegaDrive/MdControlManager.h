@@ -52,4 +52,6 @@ public:
 	//needed by any supported peripheral yet and read back as open bus.
 	uint8_t ReadIoRegister(uint32_t reg);
 	void WriteIoRegister(uint32_t reg, uint8_t value);
+
+	void Serialize(Serializer& s) override;
 };
