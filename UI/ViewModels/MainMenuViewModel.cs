@@ -496,6 +496,10 @@ namespace Mesen.ViewModels
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.Ws)
 				},
 				new MainMenuAction() {
+					ActionType = ActionType.MegaDrive,
+					OnClick = () => OpenConfig(wnd, ConfigWindowTab.MegaDrive)
+				},
+				new MainMenuAction() {
 					ActionType = ActionType.OtherConsoles,
 					OnClick = () => OpenConfig(wnd, ConfigWindowTab.OtherConsoles)
 				},

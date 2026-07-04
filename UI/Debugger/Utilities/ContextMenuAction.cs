@@ -673,6 +673,8 @@ namespace Mesen.Debugger.Utilities
 		Sms,
 		[IconFile("WsIcon")]
 		Ws,
+		[IconFile("MdIcon")]
+		MegaDrive,
 		[IconFile("Drive")]
 		OtherConsoles,
 		[IconFile("MediaPause")]

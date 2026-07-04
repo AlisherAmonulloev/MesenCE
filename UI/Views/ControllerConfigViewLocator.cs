@@ -35,6 +35,8 @@ namespace Mesen.Views
 					ControllerType.WsController => new WsControllerView(),
 					ControllerType.WsControllerVertical => new WsControllerVerticalView(),
 					ControllerType.Pcv2Controller => new WsPcv2ControllerView(),
+					ControllerType.MdControlPad => new MdControlPadView(),
+					ControllerType.Md6ButtonPad => new Md6ButtonPadView(),
 					_ => new DefaultControllerView()
 				};
 			}
