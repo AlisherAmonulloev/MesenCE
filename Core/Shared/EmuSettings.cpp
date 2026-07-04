@@ -153,6 +153,11 @@ void EmuSettings::Serialize(Serializer& s)
 			SV(_ws.UseBootRom);
 			break;
 
+		case ConsoleType::MegaDrive:
+			SV(_md.Port1.Type);
+			SV(_md.Port2.Type);
+			break;
+
 		default:
 			throw std::runtime_error("unsupported console type");
 	}
@@ -303,6 +308,16 @@ void EmuSettings::SetWsConfig(WsConfig& config)
 WsConfig& EmuSettings::GetWsConfig()
 {
 	return _ws;
+}
+
+void EmuSettings::SetMdConfig(MdConfig& config)
+{
+	_md = config;
+}
+
+MdConfig& EmuSettings::GetMdConfig()
+{
+	return _md;
 }
 
 void EmuSettings::SetGameConfig(GameConfig& config)

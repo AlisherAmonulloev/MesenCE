@@ -72,6 +72,16 @@ extern "C"
 		_emu->GetSettings()->SetWsConfig(config);
 	}
 
+	DllExport void __stdcall SetMdConfig(MdConfig config)
+	{
+		_emu->GetSettings()->SetMdConfig(config);
+	}
+
+	DllExport MdConfig __stdcall GetMdConfig()
+	{
+		return _emu->GetSettings()->GetMdConfig();
+	}
+
 	DllExport void __stdcall SetGameConfig(GameConfig config)
 	{
 		_emu->GetSettings()->SetGameConfig(config);

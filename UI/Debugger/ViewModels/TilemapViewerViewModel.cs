@@ -384,6 +384,15 @@ namespace Mesen.Debugger.ViewModels
 					};
 					break;
 
+				case CpuType.M68k:
+					//Layer convention matches MdVdpTools::GetTilemap(): 0 = Plane A, 1 = Plane B, 2 = Window
+					Tabs = new() {
+						new() { Title = "Plane A", Layer = 0 },
+						new() { Title = "Plane B", Layer = 1 },
+						new() { Title = "Window", Layer = 2 },
+					};
+					break;
+
 				default:
 					throw new Exception("unsupported cpu type");
 			}

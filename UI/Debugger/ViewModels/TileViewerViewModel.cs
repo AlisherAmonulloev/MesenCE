@@ -289,6 +289,9 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Sms => new Enum[] { TileFormat.SmsBpp4, TileFormat.SmsSgBpp1 },
 				CpuType.Gba => new Enum[] { TileFormat.GbaBpp4, TileFormat.GbaBpp8 },
 				CpuType.Ws => new Enum[] { TileFormat.Bpp2, TileFormat.SmsBpp4, TileFormat.WsBpp4Packed },
+				//Genesis/Mega Drive VDP tiles are 8x8, 4bpp, packed one nibble per pixel (same
+				//linear layout as GBA's 4bpp tile format, unlike SNES/NES/SMS's bitplane-based formats)
+				CpuType.M68k => new Enum[] { TileFormat.GbaBpp4 },
 				_ => throw new Exception("Unsupported CPU type")
 			};
 
@@ -844,6 +847,12 @@ namespace Mesen.Debugger.ViewModels
 						CreatePreset(1, "Bank 1", () => ApplyBgPreset(1)),
 					};
 
+				case CpuType.M68k:
+					return new() {
+						CreatePreset(0, "VDP", () => ApplyPpuPreset()),
+						CreatePreset(0, "ROM", () => ApplyPrgPreset())
+					};
+
 				default:
 					throw new Exception("Unsupported CPU type");
 			}
@@ -957,6 +966,16 @@ namespace Mesen.Debugger.ViewModels
 					preset.RowCount = 128;
 					preset.Layout = TileLayout.Normal;
 					preset.Format = ppu.Mode.ToTileFormat();
+					break;
+				}
+
+				case CpuType.M68k: {
+					preset.Source = MemoryType.MdVideoRam;
+					preset.StartAddress = 0;
+					preset.ColumnCount = 16;
+					preset.RowCount = 128;
+					preset.Layout = TileLayout.Normal;
+					preset.Format = TileFormat.GbaBpp4;
 					break;
 				}
 			}

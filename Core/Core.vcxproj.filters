@@ -2586,6 +2586,18 @@
     <ClInclude Include="SMS\SmsConsole.h">
       <Filter>SMS</Filter>
     </ClInclude>
+    <ClInclude Include="MegaDrive\MdConsole.h">
+      <Filter>MegaDrive</Filter>
+    </ClInclude>
+    <ClInclude Include="MegaDrive\MdControlManager.h">
+      <Filter>MegaDrive</Filter>
+    </ClInclude>
+    <ClInclude Include="MegaDrive\MdDefaultVideoFilter.h">
+      <Filter>MegaDrive</Filter>
+    </ClInclude>
+    <ClInclude Include="MegaDrive\MdTypes.h">
+      <Filter>MegaDrive</Filter>
+    </ClInclude>
     <ClInclude Include="SMS\SmsDefaultVideoFilter.h">
       <Filter>SMS</Filter>
     </ClInclude>
@@ -3119,6 +3131,12 @@
     <ClCompile Include="SMS\SmsConsole.cpp">
       <Filter>SMS</Filter>
     </ClCompile>
+    <ClCompile Include="MegaDrive\MdConsole.cpp">
+      <Filter>MegaDrive</Filter>
+    </ClCompile>
+    <ClCompile Include="MegaDrive\MdControlManager.cpp">
+      <Filter>MegaDrive</Filter>
+    </ClCompile>
     <ClCompile Include="SMS\SmsCpu.cpp">
       <Filter>SMS</Filter>
     </ClCompile>
@@ -3450,6 +3468,9 @@
     </Filter>
     <Filter Include="SMS">
       <UniqueIdentifier>{418fea7a-2766-464e-a553-e0647531fca2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MegaDrive">
+      <UniqueIdentifier>{61881169-47b4-402e-be1d-e18087b3568a}</UniqueIdentifier>
     </Filter>
     <Filter Include="SMS\Debugger">
       <UniqueIdentifier>{21c80d33-0dc1-40df-9182-68fc4454d2f6}</UniqueIdentifier>

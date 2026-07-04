@@ -191,6 +191,12 @@
     <Compile Update="Debugger\StatusViews\SmsStatusView.axaml.cs">
       <DependentUpon>SmsStatusView.axaml</DependentUpon>
     </Compile>
+    <Compile Update="Debugger\StatusViews\MdStatusView.axaml.cs">
+      <DependentUpon>MdStatusView.axaml</DependentUpon>
+    </Compile>
+    <Compile Update="Debugger\StatusViews\MdZ80StatusView.axaml.cs">
+      <DependentUpon>MdZ80StatusView.axaml</DependentUpon>
+    </Compile>
     <Compile Update="Debugger\Views\ControllerListView.axaml.cs">
       <DependentUpon>ControllerListView.axaml</DependentUpon>
     </Compile>

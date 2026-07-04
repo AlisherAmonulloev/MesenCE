@@ -16,6 +16,8 @@ enum class MemoryType
 	SmsMemory,
 	GbaMemory,
 	WsMemory,
+	MdMemory,
+	MdZ80Memory,
 
 	SnesPrgRom,
 	SnesWorkRam,
@@ -101,6 +103,14 @@ enum class MemoryType
 	WsBootRom,
 	WsInternalEeprom,
 	WsPort,
+
+	MdCartRom,
+	MdWorkRam,
+	MdCartRam,
+	MdVideoRam,
+	MdCram,
+	MdVsram,
+	MdZ80Ram,
 
 	None
 };

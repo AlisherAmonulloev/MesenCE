@@ -244,7 +244,11 @@ enum class ControllerType
 	//WS
 	WsController,
 	WsControllerVertical,
-	Pcv2Controller
+	Pcv2Controller,
+
+	//Mega Drive/Genesis
+	MdControlPad,
+	Md6ButtonPad
 };
 
 struct KeyMapping
@@ -368,7 +372,8 @@ enum class ConsoleType
 	PcEngine = 3,
 	Sms = 4,
 	Gba = 5,
-	Ws = 6
+	Ws = 6,
+	MegaDrive = 7
 };
 
 enum class GameboyModel
@@ -800,6 +805,16 @@ struct WsConfig
 	uint32_t Channel5Vol = 100;
 };
 
+struct MdConfig
+{
+	//Port1 defaults to a standard 3-button pad so headless/no-UI setups (e.g. test harnesses)
+	//get a usable default controller without needing to configure one first - other consoles
+	//instead rely on the UI always sending a Set*Config() call with an explicit type before the
+	//first frame runs.
+	ControllerConfig Port1 = { KeyMappingSet(), ControllerType::MdControlPad };
+	ControllerConfig Port2;
+};
+
 struct AudioPlayerConfig
 {
 	uint32_t Volume = 100;
@@ -1124,4 +1139,5 @@ enum class DebuggerFlags
 	SmsDebuggerEnabled = (1 << 10),
 	GbaDebuggerEnabled = (1 << 11),
 	WsDebuggerEnabled = (1 << 12),
+	MdDebuggerEnabled = (1 << 13),
 };

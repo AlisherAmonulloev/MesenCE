@@ -127,6 +127,8 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Sms => new SmsStatusViewModel(),
 				CpuType.Gba => new GbaStatusViewModel(),
 				CpuType.Ws => new WsStatusViewModel(),
+				CpuType.M68k => new MdStatusViewModel(),
+				CpuType.MdZ80 => new MdZ80StatusViewModel(),
 				_ => null
 			};
 

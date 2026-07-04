@@ -44,6 +44,10 @@
 #include "GBA/GbaTypes.h"
 #include "WS/Debugger/WsDebugger.h"
 #include "WS/WsTypes.h"
+#include "MegaDrive/Debugger/MdDebugger.h"
+#include "MegaDrive/Debugger/MdZ80Debugger.h"
+#include "MegaDrive/MdTypes.h"
+#include "MegaDrive/MdZ80.h"
 #include "Shared/BaseControlManager.h"
 #include "Shared/EmuSettings.h"
 #include "Shared/Audio/SoundMixer.h"
@@ -100,6 +104,8 @@ Debugger::Debugger(Emulator* emu, IConsole* console)
 			case CpuType::Sms: debugger.reset(new SmsDebugger(this)); break;
 			case CpuType::Gba: debugger.reset(new GbaDebugger(this)); break;
 			case CpuType::Ws: debugger.reset(new WsDebugger(this)); break;
+			case CpuType::M68k: debugger.reset(new MdDebugger(this)); break;
+			case CpuType::MdZ80: debugger.reset(new MdZ80Debugger(this)); break;
 			default: throw std::runtime_error("Unsupported CPU type");
 		}
 
@@ -193,6 +199,8 @@ uint64_t Debugger::GetCpuCycleCount()
 		case CpuType::Sms: return GetDebugger<type, SmsDebugger>()->GetCpuCycleCount();
 		case CpuType::Gba: return GetDebugger<type, GbaDebugger>()->GetCpuCycleCount();
 		case CpuType::Ws: return GetDebugger<type, WsDebugger>()->GetCpuCycleCount();
+		case CpuType::M68k: return GetDebugger<type, MdDebugger>()->GetCpuCycleCount();
+		case CpuType::MdZ80: return GetDebugger<type, MdZ80Debugger>()->GetCpuCycleCount();
 		default: return 0; break;
 	}
 }
@@ -241,6 +249,7 @@ void Debugger::ProcessInstruction()
 		case CpuType::Sms: GetDebugger<type, SmsDebugger>()->ProcessInstruction(); break;
 		case CpuType::Gba: GetDebugger<type, GbaDebugger>()->ProcessInstruction(); break;
 		case CpuType::Ws: GetDebugger<type, WsDebugger>()->ProcessInstruction(); break;
+		case CpuType::M68k: GetDebugger<type, MdDebugger>()->ProcessInstruction(); break;
 	}
 
 	debugger->AllowChangeProgramCounter = false;
@@ -795,6 +804,9 @@ bool Debugger::IsDebugWindowOpened(CpuType cpuType)
 		case CpuType::Sms: return _settings->CheckDebuggerFlag(DebuggerFlags::SmsDebuggerEnabled);
 		case CpuType::Gba: return _settings->CheckDebuggerFlag(DebuggerFlags::GbaDebuggerEnabled);
 		case CpuType::Ws: return _settings->CheckDebuggerFlag(DebuggerFlags::WsDebuggerEnabled);
+		case CpuType::M68k:
+		case CpuType::MdZ80:
+			return _settings->CheckDebuggerFlag(DebuggerFlags::MdDebuggerEnabled);
 	}
 
 	return false;
@@ -852,6 +864,8 @@ void Debugger::GetCpuState(BaseState& dstState, CpuType cpuType)
 		case CpuType::Sms: memcpy(&dstState, &srcState, sizeof(SmsCpuState)); break;
 		case CpuType::Gba: memcpy(&dstState, &srcState, sizeof(GbaCpuState)); break;
 		case CpuType::Ws: memcpy(&dstState, &srcState, sizeof(WsCpuState)); break;
+		case CpuType::M68k: memcpy(&dstState, &srcState, sizeof(MdCpuState)); break;
+		case CpuType::MdZ80: memcpy(&dstState, &srcState, sizeof(MdZ80State)); break;
 	}
 }
 
@@ -873,6 +887,13 @@ void Debugger::SetCpuState(BaseState& srcState, CpuType cpuType)
 		case CpuType::Sms: memcpy(&dstState, &srcState, sizeof(SmsCpuState)); break;
 		case CpuType::Gba: memcpy(&dstState, &srcState, sizeof(GbaCpuState)); break;
 		case CpuType::Ws: memcpy(&dstState, &srcState, sizeof(WsCpuState)); break;
+		case CpuType::M68k:
+			memcpy(&dstState, &srcState, sizeof(MdCpuState));
+			//MdCpuState isn't MdCpu's live register storage (see MdDebugger.h) - push the edit
+			//just applied above into the real registers.
+			GetDebugger<CpuType::M68k, MdDebugger>()->CommitCpuState();
+			break;
+		case CpuType::MdZ80: memcpy(&dstState, &srcState, sizeof(MdZ80State)); break;
 	}
 }
 
@@ -932,6 +953,11 @@ void Debugger::GetPpuState(BaseState& state, CpuType cpuType)
 			GetDebugger<CpuType::Ws, WsDebugger>()->GetPpuState(state);
 			break;
 		}
+
+		case CpuType::M68k: {
+			GetDebugger<CpuType::M68k, MdDebugger>()->GetPpuState(state);
+			break;
+		}
 	}
 }
 
@@ -977,6 +1003,11 @@ void Debugger::SetPpuState(BaseState& state, CpuType cpuType)
 
 		case CpuType::Ws: {
 			GetDebugger<CpuType::Ws, WsDebugger>()->SetPpuState(state);
+			break;
+		}
+
+		case CpuType::M68k: {
+			GetDebugger<CpuType::M68k, MdDebugger>()->SetPpuState(state);
 			break;
 		}
 	}
@@ -1095,6 +1126,7 @@ bool Debugger::SaveRomToDisk(string filename, bool saveAsIps, CdlStripOption str
 		case CpuType::Sms: return GetDebugger<CpuType::Sms, SmsDebugger>()->SaveRomToDisk(filename, saveAsIps, stripOption);
 		case CpuType::Gba: return GetDebugger<CpuType::Gba, GbaDebugger>()->SaveRomToDisk(filename, saveAsIps, stripOption);
 		case CpuType::Ws: return GetDebugger<CpuType::Ws, WsDebugger>()->SaveRomToDisk(filename, saveAsIps, stripOption);
+		case CpuType::M68k: return GetDebugger<CpuType::M68k, MdDebugger>()->SaveRomToDisk(filename, saveAsIps, stripOption);
 	}
 
 	return false;
@@ -1215,6 +1247,7 @@ template void Debugger::ProcessInstruction<CpuType::Pce>();
 template void Debugger::ProcessInstruction<CpuType::Sms>();
 template void Debugger::ProcessInstruction<CpuType::Gba>();
 template void Debugger::ProcessInstruction<CpuType::Ws>();
+template void Debugger::ProcessInstruction<CpuType::M68k>();
 
 template void Debugger::ProcessMemoryRead<CpuType::Snes>(uint32_t addr, uint8_t& value, MemoryOperationType opType);
 template void Debugger::ProcessMemoryRead<CpuType::Sa1>(uint32_t addr, uint8_t& value, MemoryOperationType opType);

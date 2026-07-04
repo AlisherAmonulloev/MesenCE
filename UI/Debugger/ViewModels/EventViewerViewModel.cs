@@ -238,6 +238,7 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Sms => Config.SmsConfig,
 				CpuType.Gba => Config.GbaConfig,
 				CpuType.Ws => Config.WsConfig,
+				CpuType.M68k => Config.MdConfig,
 				_ => throw new Exception("Invalid cpu type")
 			};
 		}
@@ -309,6 +310,9 @@ namespace Mesen.Debugger.ViewModels
 				CpuType.Sms => new PixelPoint(evt.Cycle * 2, evt.Scanline * 2),
 				CpuType.Gba => new PixelPoint(evt.Cycle, evt.Scanline * 4),
 				CpuType.Ws => new PixelPoint(evt.Cycle * 2, evt.Scanline * 2),
+				//Event data's Cycle is in raw master-clock ticks (0-3419/scanline) - scale down to the
+				//320px-wide display buffer, matching MdEventManager::ConvertScanlineCycleToRowColumn()
+				CpuType.M68k => new PixelPoint(evt.Cycle * 320 / 3420, evt.Scanline),
 				_ => throw new Exception("Invalid cpu type")
 			};
 		}
@@ -371,6 +375,12 @@ namespace Mesen.Debugger.ViewModels
 					yPos = result.Y / 2;
 					break;
 
+				case CpuType.M68k:
+					result.X = p.X;
+					xPos = p.X * 3420 / 320;
+					yPos = p.Y;
+					break;
+
 				default:
 					throw new Exception("Invalid cpu type");
 			}
@@ -396,6 +406,8 @@ namespace Mesen.Debugger.ViewModels
 				DebugApi.SetEventViewerConfig(CpuType, smsCfg.ToInterop());
 			} else if(ConsoleConfig is WsEventViewerConfig wsCfg) {
 				DebugApi.SetEventViewerConfig(CpuType, wsCfg.ToInterop());
+			} else if(ConsoleConfig is MdEventViewerConfig mdCfg) {
+				DebugApi.SetEventViewerConfig(CpuType, mdCfg.ToInterop());
 			}
 		}
 

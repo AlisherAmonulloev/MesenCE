@@ -23,6 +23,8 @@ public:
 			case CpuType::Sms: return MemoryType::SmsMemory;
 			case CpuType::Gba: return MemoryType::GbaMemory;
 			case CpuType::Ws: return MemoryType::WsMemory;
+			case CpuType::M68k: return MemoryType::MdMemory;
+			case CpuType::MdZ80: return MemoryType::MdZ80Memory;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -44,6 +46,8 @@ public:
 			case CpuType::Sms: return 4;
 			case CpuType::Gba: return 8;
 			case CpuType::Ws: return 5;
+			case CpuType::M68k: return 6;
+			case CpuType::MdZ80: return 4;
 		}
 
 		throw std::runtime_error("Invalid CPU type");
@@ -170,6 +174,19 @@ public:
 			case MemoryType::WsPort:
 				return CpuType::Ws;
 
+			case MemoryType::MdMemory:
+			case MemoryType::MdCartRom:
+			case MemoryType::MdWorkRam:
+			case MemoryType::MdCartRam:
+			case MemoryType::MdVideoRam:
+			case MemoryType::MdCram:
+			case MemoryType::MdVsram:
+				return CpuType::M68k;
+
+			case MemoryType::MdZ80Ram:
+			case MemoryType::MdZ80Memory:
+				return CpuType::MdZ80;
+
 			default:
 				throw std::runtime_error("Invalid CPU type");
 		}
@@ -182,7 +199,7 @@ public:
 
 	static constexpr MemoryType GetLastCpuMemoryType()
 	{
-		return MemoryType::WsMemory;
+		return MemoryType::MdZ80Memory;
 	}
 
 	static constexpr bool IsPpuMemory(MemoryType memType)
@@ -219,6 +236,11 @@ public:
 			case MemoryType::GbaPaletteRam:
 				return true;
 
+			case MemoryType::MdVideoRam:
+			case MemoryType::MdCram:
+			case MemoryType::MdVsram:
+				return true;
+
 			default:
 				return false;
 		}
@@ -240,6 +262,7 @@ public:
 			case MemoryType::SmsPrgRom:
 			case MemoryType::GbaPrgRom:
 			case MemoryType::WsPrgRom:
+			case MemoryType::MdCartRom:
 				return true;
 
 			default:
@@ -283,6 +306,7 @@ public:
 			case MemoryType::SmsCartRam:
 			case MemoryType::GbaSaveRam:
 			case MemoryType::WsCartRam:
+			case MemoryType::MdCartRam:
 				return false;
 
 			default:
@@ -292,7 +316,7 @@ public:
 
 	static constexpr CpuType GetLastCpuType()
 	{
-		return CpuType::Ws;
+		return CpuType::MdZ80;
 	}
 
 	static string AddressToHex(CpuType cpuType, int32_t address)

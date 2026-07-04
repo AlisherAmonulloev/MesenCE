@@ -37,6 +37,7 @@ namespace Mesen.Debugger.ViewModels
 		private byte _snesReg4210;
 		private byte _snesReg4211;
 		private byte _snesReg4212;
+		private MdVdpState _mdVdp;
 
 		public RegisterViewerWindowViewModel()
 		{
@@ -107,6 +108,9 @@ namespace Mesen.Debugger.ViewModels
 				_state = DebugApi.GetConsoleState<GbaState>(ConsoleType.Gba);
 			} else if(_romInfo.ConsoleType == ConsoleType.Ws) {
 				_state = DebugApi.GetConsoleState<WsState>(ConsoleType.Ws);
+			} else if(_romInfo.ConsoleType == ConsoleType.MegaDrive) {
+				_mdVdp = DebugApi.GetPpuState<MdVdpState>(CpuType.M68k);
+				_state = DebugApi.GetConsoleState<MdState>(ConsoleType.MegaDrive);
 			}
 
 			Dispatcher.UIThread.Post(() => {
@@ -137,6 +141,8 @@ namespace Mesen.Debugger.ViewModels
 				tabs = GbaRegisterViewer.GetTabs(ref gbaState);
 			} else if(lastState is WsState wsState) {
 				tabs = WsRegisterViewer.GetTabs(ref wsState);
+			} else if(lastState is MdState mdState) {
+				tabs = MdRegisterViewer.GetTabs(ref mdState, ref _mdVdp);
 			}
 
 			foreach(RegisterViewerTab tab in tabs) {

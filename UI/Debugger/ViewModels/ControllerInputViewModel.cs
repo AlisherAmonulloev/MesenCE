@@ -43,7 +43,7 @@ namespace Mesen.Debugger.ViewModels
 			IsSnes = consoleType == ConsoleType.Snes;
 			IsWs = consoleType == ConsoleType.Ws;
 			HasShoulderButtons = consoleType == ConsoleType.Snes || consoleType == ConsoleType.Gba;
-			HasSelectButton = consoleType != ConsoleType.Sms;
+			HasSelectButton = consoleType != ConsoleType.Sms && consoleType != ConsoleType.MegaDrive;
 			HasStartButton = consoleType != ConsoleType.Sms || index == 0;
 			ViewHeight = consoleType != ConsoleType.Ws ? (HasShoulderButtons ? 34 : 30) : 64;
 

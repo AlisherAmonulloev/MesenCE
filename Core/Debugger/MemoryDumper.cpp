@@ -25,6 +25,9 @@
 #include "GBA/GbaMemoryManager.h"
 #include "WS/WsConsole.h"
 #include "WS/WsMemoryManager.h"
+#include "MegaDrive/MdConsole.h"
+#include "MegaDrive/MdMemoryManager.h"
+#include "MegaDrive/MdZ80.h"
 #include "Shared/Video/VideoDecoder.h"
 #include "Debugger/DebugTypes.h"
 #include "Debugger/DebugBreakHelper.h"
@@ -56,6 +59,8 @@ MemoryDumper::MemoryDumper(Debugger* debugger)
 		_gbaConsole = gba;
 	} else if(WsConsole* ws = dynamic_cast<WsConsole*>(console)) {
 		_wsConsole = ws;
+	} else if(MdConsole* md = dynamic_cast<MdConsole*>(console)) {
+		_mdConsole = md;
 	}
 
 	for(int i = 0; i < DebugUtilities::GetMemoryTypeCount(); i++) {
@@ -104,6 +109,8 @@ uint32_t MemoryDumper::GetMemorySize(MemoryType type)
 		case MemoryType::SmsMemory: return 0x10000;
 		case MemoryType::GbaMemory: return 0x10000000;
 		case MemoryType::WsMemory: return 0x100000;
+		case MemoryType::MdMemory: return 0x1000000;
+		case MemoryType::MdZ80Memory: return 0x10000;
 		case MemoryType::SnesRegister: return 0x10000;
 		case MemoryType::SmsPort: return 0x100;
 		case MemoryType::WsPort: return 0x10000;
@@ -234,6 +241,26 @@ void MemoryDumper::GetMemoryState(MemoryType type, uint8_t* buffer)
 			break;
 		}
 
+		case MemoryType::MdMemory: {
+			if(_mdConsole) {
+				MdMemoryManager* memManager = _mdConsole->GetMemoryManager();
+				for(uint32_t i = 0; i <= 0xFFFFFF; i++) {
+					buffer[i] = memManager->DebugRead(i);
+				}
+			}
+			break;
+		}
+
+		case MemoryType::MdZ80Memory: {
+			if(_mdConsole && _mdConsole->GetMemoryManager()->GetZ80()) {
+				MdZ80* z80 = _mdConsole->GetMemoryManager()->GetZ80();
+				for(int i = 0; i <= 0xFFFF; i++) {
+					buffer[i] = z80->BusRead((uint16_t)i);
+				}
+			}
+			break;
+		}
+
 		default:
 			uint8_t* src = GetMemoryBuffer(type);
 			if(src) {
@@ -286,6 +313,8 @@ void MemoryDumper::InternalSetMemoryValues(MemoryType originalMemoryType, uint32
 			case MemoryType::SmsMemory: _smsConsole->GetMemoryManager()->DebugWrite(address, value); break;
 			case MemoryType::GbaMemory: _gbaConsole->GetMemoryManager()->DebugWrite(address, value); break;
 			case MemoryType::WsMemory: _wsConsole->GetMemoryManager()->DebugWrite(address, value); break;
+			case MemoryType::MdMemory: _mdConsole->GetMemoryManager()->DebugWrite(address, value); break;
+			case MemoryType::MdZ80Memory: _mdConsole->GetMemoryManager()->GetZ80()->BusWrite((uint16_t)address, value); break;
 			case MemoryType::SpcDspRegisters: _spc->DebugWriteDspReg(address, value); break;
 
 			default:
@@ -388,6 +417,8 @@ uint8_t MemoryDumper::InternalGetMemoryValue(MemoryType memoryType, uint32_t add
 		case MemoryType::GbaMemory: return _gbaConsole->GetMemoryManager()->DebugRead(address);
 		case MemoryType::WsMemory: return _wsConsole->GetMemoryManager()->DebugRead(address);
 		case MemoryType::WsPort: return _wsConsole->GetMemoryManager()->DebugReadPort<uint8_t>(address);
+		case MemoryType::MdMemory: return _mdConsole->GetMemoryManager()->DebugRead(address);
+		case MemoryType::MdZ80Memory: return _mdConsole->GetMemoryManager()->GetZ80()->BusRead((uint16_t)address);
 
 		default:
 			uint8_t* src = GetMemoryBuffer(memoryType);

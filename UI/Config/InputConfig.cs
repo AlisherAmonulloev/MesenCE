@@ -415,6 +415,10 @@ namespace Mesen.Config
 		WsController,
 		WsControllerVertical,
 		Pcv2Controller,
+
+		//Mega Drive/Genesis
+		MdControlPad,
+		Md6ButtonPad,
 	}
 
 	public static class ControllerTypeExtensions
@@ -441,6 +445,8 @@ namespace Mesen.Config
 				case ControllerType.Pcv2Controller:
 				case ControllerType.Pachinko:
 				case ControllerType.FcnsController:
+				case ControllerType.MdControlPad:
+				case ControllerType.Md6ButtonPad:
 					return true;
 			}
 
@@ -468,6 +474,8 @@ namespace Mesen.Config
 				case ControllerType.WsController:
 				case ControllerType.WsControllerVertical:
 				case ControllerType.Pcv2Controller:
+				case ControllerType.MdControlPad:
+				case ControllerType.Md6ButtonPad:
 					return true;
 			}
 
@@ -517,6 +525,8 @@ namespace Mesen.Config
 				case ControllerType.WsController:
 				case ControllerType.WsControllerVertical:
 				case ControllerType.Pcv2Controller:
+				case ControllerType.MdControlPad:
+				case ControllerType.Md6ButtonPad:
 					return true;
 			}
 

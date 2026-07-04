@@ -202,6 +202,26 @@ enum EvalValues : int64_t
 	RegBP,
 	RegIP,
 
+	RegD0,
+	RegD1,
+	RegD2,
+	RegD3,
+	RegD4,
+	RegD5,
+	RegD6,
+	RegD7,
+
+	RegA0,
+	RegA1,
+	RegA2,
+	RegA3,
+	RegA4,
+	RegA5,
+	RegA6,
+	RegA7,
+
+	RegPS_Extend,
+
 	FirstLabelIndex,
 };
 
@@ -288,6 +308,12 @@ private:
 
 	unordered_map<string, int64_t>& GetWsTokens();
 	int64_t GetWsTokenValue(int64_t token, EvalResultType& resultType);
+
+	unordered_map<string, int64_t>& GetMdTokens();
+	int64_t GetMdTokenValue(int64_t token, EvalResultType& resultType);
+
+	unordered_map<string, int64_t>& GetMdZ80Tokens();
+	int64_t GetMdZ80TokenValue(int64_t token, EvalResultType& resultType);
 
 	bool ReturnBool(int64_t value, EvalResultType& resultType);
 

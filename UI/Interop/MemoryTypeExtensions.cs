@@ -125,6 +125,19 @@ namespace Mesen.Interop
 				case MemoryType.WsPort:
 					return CpuType.Ws;
 
+				case MemoryType.MdMemory:
+				case MemoryType.MdCartRom:
+				case MemoryType.MdWorkRam:
+				case MemoryType.MdCartRam:
+				case MemoryType.MdVideoRam:
+				case MemoryType.MdCram:
+				case MemoryType.MdVsram:
+					return CpuType.M68k;
+
+				case MemoryType.MdZ80Memory:
+				case MemoryType.MdZ80Ram:
+					return CpuType.MdZ80;
+
 				default:
 					throw new NotImplementedException("Unsupported cpu type");
 			}
@@ -161,6 +174,11 @@ namespace Mesen.Interop
 					return true;
 
 				case MemoryType.GbaVideoRam:
+					return true;
+
+				case MemoryType.MdVideoRam:
+				case MemoryType.MdCram:
+				case MemoryType.MdVsram:
 					return true;
 
 				default:
@@ -237,6 +255,8 @@ namespace Mesen.Interop
 				case MemoryType.SmsMemory:
 				case MemoryType.GbaMemory:
 				case MemoryType.WsMemory:
+				case MemoryType.MdMemory:
+				case MemoryType.MdZ80Memory:
 					return true;
 			}
 			return false;
@@ -263,6 +283,7 @@ namespace Mesen.Interop
 				case MemoryType.GbaPrgRom:
 				case MemoryType.GbaBootRom:
 				case MemoryType.WsPrgRom:
+				case MemoryType.MdCartRom:
 					return true;
 			}
 			return false;
@@ -340,6 +361,15 @@ namespace Mesen.Interop
 				case MemoryType.WsBootRom:
 				case MemoryType.WsPort:
 					return true;
+
+				//Mega Drive/Genesis
+				case MemoryType.MdMemory:
+				case MemoryType.MdCartRom:
+				case MemoryType.MdWorkRam:
+				case MemoryType.MdCartRam:
+				case MemoryType.MdZ80Memory:
+				case MemoryType.MdZ80Ram:
+					return true;
 			}
 
 			return false;
@@ -361,6 +391,8 @@ namespace Mesen.Interop
 				case MemoryType.SmsMemory:
 				case MemoryType.GbaMemory:
 				case MemoryType.WsMemory:
+				case MemoryType.MdMemory:
+				case MemoryType.MdZ80Memory:
 					return true;
 			}
 
@@ -394,6 +426,11 @@ namespace Mesen.Interop
 
 				case MemoryType.WsMemory:
 				case MemoryType.WsPrgRom:
+					return true;
+
+				case MemoryType.MdMemory:
+				case MemoryType.MdCartRom:
+				case MemoryType.MdZ80Memory:
 					return true;
 
 				case MemoryType.NesPpuMemory:
@@ -548,6 +585,16 @@ namespace Mesen.Interop
 				MemoryType.WsBootRom => "BOOT",
 				MemoryType.WsInternalEeprom => "IEEPROM",
 				MemoryType.WsPort => "PORT",
+
+				MemoryType.MdMemory => "CPU",
+				MemoryType.MdZ80Memory => "Z80",
+				MemoryType.MdCartRom => "ROM",
+				MemoryType.MdWorkRam => "WRAM",
+				MemoryType.MdCartRam => "SRAM",
+				MemoryType.MdVideoRam => "VRAM",
+				MemoryType.MdCram => "CRAM",
+				MemoryType.MdVsram => "VSRAM",
+				MemoryType.MdZ80Ram => "Z80RAM",
 
 				MemoryType.None => "n/a",
 

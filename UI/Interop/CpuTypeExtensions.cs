@@ -20,6 +20,8 @@ namespace Mesen.Interop
 				CpuType.Sms => MemoryType.SmsMemory,
 				CpuType.Gba => MemoryType.GbaMemory,
 				CpuType.Ws => MemoryType.WsMemory,
+				CpuType.M68k => MemoryType.MdMemory,
+				CpuType.MdZ80 => MemoryType.MdZ80Memory,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -34,6 +36,7 @@ namespace Mesen.Interop
 				CpuType.Sms => MemoryType.SmsVideoRam,
 				CpuType.Gba => MemoryType.GbaVideoRam,
 				CpuType.Ws => MemoryType.WsWorkRam,
+				CpuType.M68k => MemoryType.MdVideoRam,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -48,6 +51,7 @@ namespace Mesen.Interop
 				CpuType.Sms => MemoryType.None,
 				CpuType.Gba => MemoryType.GbaSpriteRam,
 				CpuType.Ws => MemoryType.None,
+				CpuType.M68k => MemoryType.None,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -68,6 +72,7 @@ namespace Mesen.Interop
 				CpuType.Sms => MemoryType.SmsPrgRom,
 				CpuType.Gba => MemoryType.GbaPrgRom,
 				CpuType.Ws => MemoryType.WsPrgRom,
+				CpuType.M68k => MemoryType.MdCartRom,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -88,6 +93,8 @@ namespace Mesen.Interop
 				CpuType.Sms => MemoryType.SmsWorkRam,
 				CpuType.Gba => MemoryType.GbaIntWorkRam,
 				CpuType.Ws => MemoryType.WsWorkRam,
+				CpuType.M68k => MemoryType.MdWorkRam,
+				CpuType.MdZ80 => MemoryType.MdZ80Ram,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -108,6 +115,8 @@ namespace Mesen.Interop
 				CpuType.Sms => 4,
 				CpuType.Gba => 7,
 				CpuType.Ws => 5,
+				CpuType.M68k => 6,
+				CpuType.MdZ80 => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -128,6 +137,8 @@ namespace Mesen.Interop
 				CpuType.Sms => 4,
 				CpuType.Gba => 4,
 				CpuType.Ws => 4,
+				CpuType.M68k => 8,
+				CpuType.MdZ80 => 4,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -148,6 +159,8 @@ namespace Mesen.Interop
 				CpuType.Sms => DebuggerFlags.SmsDebuggerEnabled,
 				CpuType.Gba => DebuggerFlags.GbaDebuggerEnabled,
 				CpuType.Ws => DebuggerFlags.WsDebuggerEnabled,
+				CpuType.M68k => DebuggerFlags.MdDebuggerEnabled,
+				CpuType.MdZ80 => DebuggerFlags.MdDebuggerEnabled,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -168,6 +181,8 @@ namespace Mesen.Interop
 				CpuType.Sms => ConsoleType.Sms,
 				CpuType.Gba => ConsoleType.Gba,
 				CpuType.Ws => ConsoleType.Ws,
+				CpuType.M68k => ConsoleType.MegaDrive,
+				CpuType.MdZ80 => ConsoleType.MegaDrive,
 				_ => throw new Exception("Invalid CPU type"),
 			};
 		}
@@ -199,6 +214,8 @@ namespace Mesen.Interop
 				case CpuType.Sms:
 				case CpuType.Gba:
 				case CpuType.Ws:
+				case CpuType.M68k:
+				case CpuType.MdZ80:
 					return true;
 
 				default:
@@ -225,6 +242,7 @@ namespace Mesen.Interop
 				case CpuType.Pce:
 				case CpuType.Sms:
 				case CpuType.Ws:
+				case CpuType.M68k:
 					return true;
 
 				default:

@@ -122,6 +122,10 @@
     <ClInclude Include="SMS\SmsPsg.h" />
     <ClInclude Include="SMS\SmsTypes.h" />
     <ClInclude Include="SMS\SmsVdp.h" />
+    <ClInclude Include="MegaDrive\MdConsole.h" />
+    <ClInclude Include="MegaDrive\MdControlManager.h" />
+    <ClInclude Include="MegaDrive\MdDefaultVideoFilter.h" />
+    <ClInclude Include="MegaDrive\MdTypes.h" />
     <ClInclude Include="Shared\ArmEnums.h" />
     <ClInclude Include="SNES\Coprocessors\ST018\ArmV3Cpu.h" />
     <ClInclude Include="SNES\Coprocessors\ST018\ArmV3Types.h" />
@@ -958,6 +962,8 @@
     <ClCompile Include="SMS\SmsMemoryManager.cpp" />
     <ClCompile Include="SMS\SmsNtscFilter.cpp" />
     <ClCompile Include="SMS\SmsPsg.cpp" />
+    <ClCompile Include="MegaDrive\MdConsole.cpp" />
+    <ClCompile Include="MegaDrive\MdControlManager.cpp" />
     <ClCompile Include="SMS\SmsVdp.cpp" />
     <ClCompile Include="SNES\AluMulDiv.cpp" />
     <ClCompile Include="SNES\Coprocessors\ST018\ArmV3Cpu.cpp" />

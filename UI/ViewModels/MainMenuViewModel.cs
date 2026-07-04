@@ -543,7 +543,7 @@ namespace Mesen.ViewModels
 					return ResourceHelper.GetEnumText(region);
 				},
 				IsVisible = () => {
-					if(MainWindow.RomInfo.ConsoleType == ConsoleType.PcEngine || MainWindow.RomInfo.ConsoleType == ConsoleType.Gameboy || MainWindow.RomInfo.ConsoleType == ConsoleType.Ws) {
+					if(MainWindow.RomInfo.ConsoleType == ConsoleType.PcEngine || MainWindow.RomInfo.ConsoleType == ConsoleType.Gameboy || MainWindow.RomInfo.ConsoleType == ConsoleType.Ws || MainWindow.RomInfo.ConsoleType == ConsoleType.MegaDrive) {
 						return false;
 					}
 

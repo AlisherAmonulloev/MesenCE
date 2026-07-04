@@ -1,0 +1,140 @@
+<UserControl
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	xmlns:du="using:Mesen.Debugger.Utilities"
+	xmlns:vm="using:Mesen.Debugger.StatusViews"
+	xmlns:c="using:Mesen.Controls"
+	mc:Ignorable="d" d:DesignWidth="350" d:DesignHeight="250"
+	VerticalAlignment="Stretch"
+	HorizontalAlignment="Stretch"
+	x:DataType="vm:MdStatusViewModel"
+	x:Class="Mesen.Debugger.StatusViews.MdStatusView"
+>
+	<Design.DataContext>
+		<vm:MdStatusViewModel />
+	</Design.DataContext>
+
+	<UserControl.Styles>
+		<StyleInclude Source="/Styles/DebugStatusStyles.xaml" />
+
+		<Style Selector="WrapPanel StackPanel > TextBlock">
+			<Setter Property="MinWidth" Value="20" />
+		</Style>
+		<Style Selector="WrapPanel StackPanel > TextBox">
+			<Setter Property="Margin" Value="0 1 5 1" />
+		</Style>
+	</UserControl.Styles>
+
+	<ScrollViewer>
+		<StackPanel IsEnabled="{Binding EditAllowed}">
+			<WrapPanel Margin="0 2 0 0">
+				<WrapPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D0:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D0}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D1:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D1}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D2:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D2}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D3:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D3}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D4:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D4}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D5:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D5}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D6:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D6}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>D7:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding D7}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+				</WrapPanel>
+
+				<WrapPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>A0:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding A0}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>A1:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding A1}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>A2:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding A2}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>A3:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding A3}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>A4:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding A4}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>A5:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding A5}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>A6:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding A6}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock>SP:</TextBlock>
+						<c:MesenNumericTextBox Value="{Binding RegSp}" Hex="True" Max="0xFFFFFFFF" />
+					</StackPanel>
+				</WrapPanel>
+			</WrapPanel>
+
+			<Rectangle Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="1" Margin="5 5 5 2" DockPanel.Dock="Top" />
+
+			<WrapPanel Margin="0 2 0 0">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>PC:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegPc}" Hex="True" Max="0xFFFFFFFF" />
+				</StackPanel>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>SR:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding RegSr}" Hex="True" Max="0xFFFF" />
+				</StackPanel>
+			</WrapPanel>
+
+			<Rectangle Stroke="{StaticResource MesenGrayBorderColor}" StrokeThickness="1" Margin="5 5 5 2" DockPanel.Dock="Top" />
+
+			<WrapPanel Margin="0 2 0 0" IsEnabled="False">
+				<WrapPanel.Styles>
+					<Style Selector="StackPanel > TextBox">
+						<Setter Property="MinWidth" Value="35" />
+					</Style>
+				</WrapPanel.Styles>
+
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Scanline:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Scanline}" />
+				</StackPanel>
+
+				<StackPanel Orientation="Horizontal">
+					<TextBlock>Cycle:</TextBlock>
+					<c:MesenNumericTextBox Value="{Binding Cycle}" />
+				</StackPanel>
+
+				<CheckBox IsChecked="{Binding InVBlank}" Content="V-Blank" />
+			</WrapPanel>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

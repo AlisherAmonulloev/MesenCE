@@ -152,7 +152,11 @@ namespace Mesen.Debugger.ViewModels
 				return;
 			}
 
-			if(palette.RawFormat == RawPaletteFormat.Rgb555 || palette.RawFormat == RawPaletteFormat.Rgb444 || palette.RawFormat == RawPaletteFormat.Bgr444) {
+			if(palette.RawFormat == RawPaletteFormat.Rgb555 || palette.RawFormat == RawPaletteFormat.Rgb444 || palette.RawFormat == RawPaletteFormat.Bgr444 || (palette.RawFormat == RawPaletteFormat.Rgb333 && CpuType == CpuType.M68k)) {
+				//Mega Drive's CRAM is reported as Rgb333 (like PC Engine's), but unlike PC Engine,
+				//MdVdpTools::SetPaletteColor() expects a direct 24-bit RGB value (it re-quantizes to
+				//3 bits/channel itself) rather than a pre-packed raw index - use the direct color
+				//picker instead of ColorIndexPickerWindow's indexed-grid picker for this CPU type.
 				ColorPickerViewModel model = new ColorPickerViewModel() { Color = Color.FromUInt32(palette.GetRgbPalette()[selectedPalette]) };
 				ColorPickerWindow colorPicker = new ColorPickerWindow() { DataContext = model };
 				bool success = await colorPicker.ShowCenteredDialog<bool>(wnd);
