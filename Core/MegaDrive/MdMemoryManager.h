@@ -53,6 +53,7 @@ private:
 
 	uint16_t OpenBus() { return 0xFFFF; }
 
+	uint8_t ReadByteInternal(uint32_t addr);
 	uint8_t ReadByte(uint32_t addr);
 	void WriteByte(uint32_t addr, uint8_t value);
 
@@ -83,7 +84,9 @@ public:
 	//Debugger hooks (Phase 8)
 	uint8_t* GetWorkRam() { return _workRam; }
 	uint32_t GetWorkRamSize() { return sizeof(_workRam); }
-	uint8_t DebugRead(uint32_t addr) { return ReadByte(addr & 0xFFFFFF); }
+	//Bypasses cheat codes (which only intercept the live CPU/DMA read path in ReadByte below) so
+	//the debugger's memory viewer shows the real underlying data, matching SNES's Peek() convention.
+	uint8_t DebugRead(uint32_t addr) { return ReadByteInternal(addr & 0xFFFFFF); }
 	void DebugWrite(uint32_t addr, uint8_t value) { WriteByte(addr & 0xFFFFFF, value); }
 	AddressInfo GetAbsoluteAddress(uint32_t addr);
 

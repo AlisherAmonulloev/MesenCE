@@ -20,7 +20,9 @@ enum class CheatType : uint8_t
 	PceRaw,
 	PceAddress,
 	SmsProActionReplay,
-	SmsGameGenie
+	SmsGameGenie,
+	MdGameGenie,
+	MdProActionReplay
 };
 
 struct InternalCheatCode
@@ -33,6 +35,12 @@ struct InternalCheatCode
 	CpuType Cpu = {};
 	bool IsRamCode = false;
 	bool IsAbsoluteAddress = false;
+
+	//Mega Drive codes patch a full 16-bit word (the 68k bus is word-oriented, unlike every
+	//other console's byte-oriented cheat codes) - ValueLow holds the low byte so AddCheat can
+	//store it as a second address-keyed entry alongside the high byte in Value.
+	bool IsWordCode = false;
+	uint8_t ValueLow = 0;
 };
 
 struct CheatCode
@@ -71,6 +79,9 @@ private:
 	optional<InternalCheatCode> ConvertFromSmsGameGenie(string code);
 	optional<InternalCheatCode> ConvertFromSmsProActionReplay(string code);
 
+	optional<InternalCheatCode> ConvertFromMdGameGenie(string code);
+	optional<InternalCheatCode> ConvertFromMdProActionReplay(string code);
+
 	__forceinline constexpr int GetBankShift(CpuType cpuType)
 	{
 		switch(cpuType) {
@@ -79,6 +90,7 @@ private:
 			case CpuType::Nes: return 8;
 			case CpuType::Pce: return 13;
 			case CpuType::Sms: return 8;
+			case CpuType::M68k: return 16;
 			default: throw std::runtime_error("unsupported cpu type");
 		}
 	}

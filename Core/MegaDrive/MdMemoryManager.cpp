@@ -6,6 +6,7 @@
 #include "MegaDrive/MdZ80.h"
 #include "Shared/Emulator.h"
 #include "Shared/MemoryType.h"
+#include "Shared/CheatManager.h"
 
 //Defined here (rather than defaulted inline in the header) because MdZ80 is only
 //forward-declared there - unique_ptr's destructor needs the complete type, which is only
@@ -136,6 +137,15 @@ void MdMemoryManager::Write(bool upper, bool lower, uint32_t address, uint16_t d
 }
 
 uint8_t MdMemoryManager::ReadByte(uint32_t addr)
+{
+	uint8_t value = ReadByteInternal(addr);
+	if(_emu && _emu->GetCheatManager()->HasCheats<CpuType::M68k>()) {
+		_emu->GetCheatManager()->ApplyCheat<CpuType::M68k>(addr, value);
+	}
+	return value;
+}
+
+uint8_t MdMemoryManager::ReadByteInternal(uint32_t addr)
 {
 	if(addr < 0x400000) {
 		//Cartridge ROM (bank-switched) + optional SRAM - see MdCart

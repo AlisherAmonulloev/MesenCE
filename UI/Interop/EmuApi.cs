@@ -334,7 +334,9 @@ namespace Mesen.Interop
 		PceRaw,
 		PceAddress,
 		SmsProActionReplay,
-		SmsGameGenie
+		SmsGameGenie,
+		MdGameGenie,
+		MdProActionReplay
 	}
 
 	public static class CheatTypeExtensions
@@ -347,6 +349,7 @@ namespace Mesen.Interop
 				CheatType.GbGameGenie or CheatType.GbGameShark => CpuType.Gameboy,
 				CheatType.PceRaw or CheatType.PceAddress => CpuType.Pce,
 				CheatType.SmsGameGenie or CheatType.SmsProActionReplay => CpuType.Sms,
+				CheatType.MdGameGenie or CheatType.MdProActionReplay => CpuType.M68k,
 				_ => throw new NotImplementedException("unsupported cheat type")
 			};
 		}
@@ -379,6 +382,8 @@ namespace Mesen.Interop
 		public CpuType Cpu;
 		[MarshalAs(UnmanagedType.I1)] public bool IsRamCode;
 		[MarshalAs(UnmanagedType.I1)] public bool IsAbsoluteAddress;
+		[MarshalAs(UnmanagedType.I1)] public bool IsWordCode;
+		public byte ValueLow;
 	}
 
 	public enum HashType

@@ -57,7 +57,11 @@ namespace Mesen.ViewModels
 							sb.Append(code.MemType.GetShortName() + " ");
 						}
 
-						if(code.Compare >= 0) {
+						if(code.IsWordCode) {
+							//Mega Drive codes patch a full 16-bit word - show it as such instead
+							//of just the high byte stored in code.Value
+							sb.Append($"{code.Address:X2}:{(((int)code.Value << 8) | code.ValueLow):X4}");
+						} else if(code.Compare >= 0) {
 							sb.Append($"{code.Address:X2}:{code.Value:X2}:{code.Compare:X2}");
 						} else {
 							sb.Append($"{code.Address:X2}:{code.Value:X2}");

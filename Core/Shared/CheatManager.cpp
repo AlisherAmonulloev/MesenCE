@@ -28,6 +28,8 @@ optional<InternalCheatCode> CheatManager::TryConvertCode(CheatCode code)
 		case CheatType::PceAddress: return ConvertFromPceAddress(code.Code);
 		case CheatType::SmsGameGenie: return ConvertFromSmsGameGenie(code.Code);
 		case CheatType::SmsProActionReplay: return ConvertFromSmsProActionReplay(code.Code);
+		case CheatType::MdGameGenie: return ConvertFromMdGameGenie(code.Code);
+		case CheatType::MdProActionReplay: return ConvertFromMdProActionReplay(code.Code);
 
 		default: throw std::runtime_error("unsupported cheat type");
 	}
@@ -50,6 +52,17 @@ bool CheatManager::AddCheat(CheatCode code)
 		_cheatsByAddress[cpuIndex].emplace(convertedCode->Address, convertedCode.value());
 		_hasCheats[cpuIndex] = true;
 		_bankHasCheats[cpuIndex][convertedCode->Address >> GetBankShift(convertedCode->Cpu)] = true;
+
+		if(convertedCode->IsWordCode) {
+			//16-bit-word codes (Mega Drive) patch both bytes of the word - store the low byte
+			//as a second address-keyed entry so the per-byte read intercept (ApplyCheat) patches
+			//it too when the CPU reads the odd half of the word.
+			InternalCheatCode lowByteCode = convertedCode.value();
+			lowByteCode.Address++;
+			lowByteCode.Value = lowByteCode.ValueLow;
+			_cheatsByAddress[cpuIndex].emplace(lowByteCode.Address, lowByteCode);
+			_bankHasCheats[cpuIndex][lowByteCode.Address >> GetBankShift(lowByteCode.Cpu)] = true;
+		}
 	}
 
 	return true;
@@ -430,6 +443,77 @@ optional<InternalCheatCode> CheatManager::ConvertFromSmsProActionReplay(string c
 	return cheat;
 }
 
+optional<InternalCheatCode> CheatManager::ConvertFromMdGameGenie(string code)
+{
+	//8-character code using the Genesis Game Genie's own 32-symbol alphabet (5 bits/char),
+	//optionally split with a dash (e.g "ABCD-EFGH") - unlike NES/SNES/GB Game Genie codes,
+	//there's no optional 9th "compare" character for the Genesis format.
+	static regex _validator = regex("^[ABCDEFGHJKLMNPRSTVWXYZ0-9]{4}-?[ABCDEFGHJKLMNPRSTVWXYZ0-9]{4}$", std::regex_constants::icase);
+	if(!std::regex_match(code, _validator)) {
+		return std::nullopt;
+	}
+
+	static string ggChars = "ABCDEFGHJKLMNPRSTVWXYZ0123456789";
+
+	string trimmed;
+	for(char c : code) {
+		if(c != '-') {
+			trimmed += (char)std::toupper(c);
+		}
+	}
+
+	uint32_t address = 0;
+	uint32_t data = 0;
+	for(int i = 0; i < 8; i++) {
+		uint32_t n = (uint32_t)ggChars.find(trimmed[i]);
+
+		switch(i) {
+			case 0: data |= n << 3; break;
+			case 1: data |= n >> 2; address |= (n & 0x03) << 14; break;
+			case 2: address |= n << 9; break;
+			case 3: address |= (n & 0x0F) << 20 | (n >> 4) << 8; break;
+			case 4: data |= (n & 0x01) << 12; address |= (n >> 1) << 16; break;
+			case 5: data |= (n & 0x01) << 15 | (n >> 1) << 8; break;
+			case 6: data |= (n >> 3) << 13; address |= (n & 0x07) << 5; break;
+			case 7: address |= n; break;
+		}
+	}
+
+	InternalCheatCode cheat = {};
+	cheat.Type = CheatType::MdGameGenie;
+	cheat.Cpu = CpuType::M68k;
+	cheat.Address = address & 0xFFFFFE;
+	cheat.Value = (uint8_t)(data >> 8);
+	cheat.ValueLow = (uint8_t)(data & 0xFF);
+	cheat.IsWordCode = true;
+	return cheat;
+}
+
+optional<InternalCheatCode> CheatManager::ConvertFromMdProActionReplay(string code)
+{
+	//Raw 24-bit address + 16-bit word value (e.g "FF0A2C:4E71") - the format used by Mega Drive
+	//Action Replay/Pro Action Replay carts, which (like the Genesis Game Genie) work by driving
+	//a fixed value onto the bus whenever the matching address is read, rather than by physically
+	//rewriting RAM - so this uses the same live read-intercept path as MdGameGenie above for
+	//both ROM and RAM addresses.
+	static regex _validator = regex("^[a-f0-9]{6}:[a-f0-9]{4}$", std::regex_constants::icase);
+	if(!std::regex_match(code, _validator)) {
+		return std::nullopt;
+	}
+
+	uint32_t address = HexUtilities::FromHex(code.substr(0, 6));
+	uint16_t data = (uint16_t)HexUtilities::FromHex(code.substr(7, 4));
+
+	InternalCheatCode cheat = {};
+	cheat.Type = CheatType::MdProActionReplay;
+	cheat.Cpu = CpuType::M68k;
+	cheat.Address = address & 0xFFFFFE;
+	cheat.Value = (uint8_t)(data >> 8);
+	cheat.ValueLow = (uint8_t)(data & 0xFF);
+	cheat.IsWordCode = true;
+	return cheat;
+}
+
 vector<CheatCode> CheatManager::GetCheats()
 {
 	return _cheats;
@@ -482,3 +566,4 @@ template void CheatManager::ApplyCheat<CpuType::Snes>(uint32_t addr, uint8_t& va
 template void CheatManager::ApplyCheat<CpuType::Pce>(uint32_t addr, uint8_t& value);
 template void CheatManager::ApplyCheat<CpuType::Gameboy>(uint32_t addr, uint8_t& value);
 template void CheatManager::ApplyCheat<CpuType::Sms>(uint32_t addr, uint8_t& value);
+template void CheatManager::ApplyCheat<CpuType::M68k>(uint32_t addr, uint8_t& value);
