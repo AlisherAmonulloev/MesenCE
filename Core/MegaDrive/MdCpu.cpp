@@ -73,11 +73,21 @@ bool MdCpu::Supervisor()
 
 void MdCpu::RaiseException(uint32_t exception, uint32_t vector, uint32_t priority)
 {
+	//When an interrupt wakes the CPU from STOP, the prefetch queue was never advanced past the
+	//STOP instruction: instructionSTOP intentionally omits ares' extension()+prefetch() to match
+	//the hardware STOP cycle count (a single 'n' transaction), which leaves r.pc pointing at the
+	//instruction *following* STOP rather than STOP+8. Every normally-executed instruction instead
+	//leaves r.pc at nextInstr+4 (the prefetch queue runs two words ahead), which is exactly what
+	//the "r.pc - 4" below assumes. Capture the stopped state before clearing it so the correct
+	//return address is stacked; otherwise the stacked PC is the STOP opcode itself and the RTE at
+	//the end of the interrupt handler re-enters STOP forever (any game that uses STOP to idle
+	//until VBlank would hang).
+	bool wasStopped = r.stop;
 	r.stop = false;
 
 	// register setup (+6 cyc)
 	Idle(6);
-	uint32_t pc = r.pc - 4;
+	uint32_t pc = wasStopped ? r.pc : r.pc - 4;
 	uint32_t sr = ReadSR();
 	if(!r.s) {
 		std::swap(r.a[7], r.sp);
